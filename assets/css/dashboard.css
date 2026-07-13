@@ -207,6 +207,39 @@ button { font-family: inherit; }
   font-size: 0.9rem;
 }
 
+/* ---------- Period tabs (reports) ---------- */
+.period-tabs {
+  display: inline-flex;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 4px;
+  gap: 4px;
+}
+
+.period-tabs button {
+  border: none;
+  background: transparent;
+  padding: 9px 18px;
+  border-radius: 9px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.period-tabs button.active {
+  background: linear-gradient(135deg, var(--teal), var(--navy));
+  color: #fff;
+  box-shadow: 0 8px 16px -8px rgba(14, 156, 147, 0.6);
+}
+
+.chart-wrap {
+  position: relative;
+  height: 280px;
+}
+
 .pill {
   display: inline-flex;
   align-items: center;
