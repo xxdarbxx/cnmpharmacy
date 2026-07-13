@@ -76,6 +76,9 @@ create table if not exists public.orders (
   id uuid primary key default gen_random_uuid(),
   order_number bigint generated always as identity,
   cashier_id uuid references public.profiles (id),
+  subtotal numeric(10, 2) not null default 0,
+  discount_type text not null default 'none' check (discount_type in ('none', 'senior', 'custom')),
+  discount_amount numeric(10, 2) not null default 0,
   total numeric(10, 2) not null default 0,
   payment_method text not null default 'cash',
   created_at timestamptz not null default now()

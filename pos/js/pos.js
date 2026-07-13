@@ -6,6 +6,16 @@ let currentUser = null;
 let allProducts = [];
 let cart = []; // [{ product_id, name, price, quantity, stock }]
 let paymentMethod = 'cash';
+let discountType = 'none'; // 'none' | 'senior' | 'custom'
+let customDiscountPercent = 0;
+
+function computeTotals() {
+  const subtotal = cart.reduce((s, c) => s + c.quantity * c.price, 0);
+  const discountPercent = discountType === 'senior' ? 20 : discountType === 'custom' ? customDiscountPercent : 0;
+  const discountAmount = Math.min(subtotal * (discountPercent / 100), subtotal);
+  const total = subtotal - discountAmount;
+  return { subtotal, discountPercent, discountAmount, total };
+}
 
 async function init() {
   const session = await requireSession();
@@ -41,6 +51,27 @@ async function init() {
       btn.classList.add('selected');
       paymentMethod = btn.dataset.method;
     });
+  });
+
+  const customDiscountInput = document.getElementById('customDiscountInput');
+  document.querySelectorAll('#discountSelect button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#discountSelect button').forEach((b) => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      discountType = btn.dataset.discount;
+      customDiscountInput.classList.toggle('hidden', discountType !== 'custom');
+      if (discountType === 'custom') {
+        customDiscountInput.focus();
+      } else {
+        customDiscountPercent = 0;
+      }
+      renderCart();
+    });
+  });
+
+  customDiscountInput.addEventListener('input', () => {
+    customDiscountPercent = Math.max(0, Math.min(100, Number(customDiscountInput.value) || 0));
+    renderCart();
   });
 
   const barcodeInput = document.getElementById('barcodeInput');
@@ -174,8 +205,18 @@ function removeFromCart(productId) {
   renderCart();
 }
 
+function resetDiscount() {
+  discountType = 'none';
+  customDiscountPercent = 0;
+  document.getElementById('customDiscountInput').value = '';
+  document.getElementById('customDiscountInput').classList.add('hidden');
+  document.querySelectorAll('#discountSelect button').forEach((b) => b.classList.remove('selected'));
+  document.querySelector('#discountSelect button[data-discount="none"]').classList.add('selected');
+}
+
 function clearCart() {
   cart = [];
+  resetDiscount();
   renderCart();
   refocusBarcodeInput();
 }
@@ -217,9 +258,20 @@ function renderCart() {
   }
 
   const totalItems = cart.reduce((s, c) => s + c.quantity, 0);
-  const total = cart.reduce((s, c) => s + c.quantity * c.price, 0);
+  const { subtotal, discountPercent, discountAmount, total } = computeTotals();
+
   document.getElementById('summaryItems').textContent = totalItems;
+  document.getElementById('summarySubtotal').textContent = peso(subtotal);
   document.getElementById('summaryTotal').textContent = peso(total);
+
+  const discountRow = document.getElementById('discountRow');
+  if (discountAmount > 0) {
+    discountRow.style.display = 'flex';
+    document.getElementById('discountLabel').textContent = `Discount (${discountPercent}%)`;
+    document.getElementById('summaryDiscount').textContent = `-${peso(discountAmount)}`;
+  } else {
+    discountRow.style.display = 'none';
+  }
 }
 
 async function checkout() {
@@ -228,11 +280,18 @@ async function checkout() {
   checkoutBtn.disabled = true;
   checkoutBtn.textContent = 'Processing…';
 
-  const total = cart.reduce((s, c) => s + c.quantity * c.price, 0);
+  const { subtotal, discountAmount, total } = computeTotals();
 
   const { data: order, error: orderError } = await supabase
     .from('orders')
-    .insert({ cashier_id: currentUser.user.id, total, payment_method: paymentMethod })
+    .insert({
+      cashier_id: currentUser.user.id,
+      subtotal,
+      discount_type: discountType,
+      discount_amount: discountAmount,
+      total,
+      payment_method: paymentMethod,
+    })
     .select()
     .single();
 

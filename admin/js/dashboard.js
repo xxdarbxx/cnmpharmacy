@@ -46,12 +46,12 @@ async function loadTodaysOrders() {
 
   const { data: orders, error } = await supabase
     .from('orders')
-    .select('id, order_number, total, payment_method, created_at, cashier:profiles(full_name), order_items(quantity)')
+    .select('id, order_number, total, discount_type, discount_amount, payment_method, created_at, cashier:profiles(full_name), order_items(quantity)')
     .gte('created_at', since)
     .order('created_at', { ascending: false });
 
   if (error) {
-    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--red); padding:24px;">Failed to load orders: ${error.message}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--red); padding:24px;">Failed to load orders: ${error.message}</td></tr>`;
     return;
   }
 
@@ -68,7 +68,7 @@ async function loadTodaysOrders() {
   if (revenueEl) revenueEl.textContent = peso(revenue);
 
   if (orderCount === 0) {
-    tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state">
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
       No orders yet today.
     </div></td></tr>`;
@@ -79,12 +79,17 @@ async function loadTodaysOrders() {
     .map((o) => {
       const itemCount = o.order_items.reduce((s, it) => s + it.quantity, 0);
       const time = new Date(o.created_at).toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit' });
+      const discountBadge =
+        o.discount_type && o.discount_type !== 'none'
+          ? `<span class="badge badge--green">${o.discount_type === 'senior' ? 'Senior/PWD' : 'Custom'} −${peso(o.discount_amount)}</span>`
+          : '—';
       return `<tr>
         <td>#${String(o.order_number).padStart(4, '0')}</td>
         <td>${time}</td>
         <td>${o.cashier?.full_name ?? '—'}</td>
         <td>${itemCount}</td>
         <td><span class="badge badge--teal">${o.payment_method}</span></td>
+        <td>${discountBadge}</td>
         <td style="text-align:right; font-weight:700;">${peso(o.total)}</td>
       </tr>`;
     })

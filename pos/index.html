@@ -102,7 +102,20 @@
           </div>
           <div class="cart-summary">
             <div class="cart-summary__row"><span>Items</span><span id="summaryItems">0</span></div>
+            <div class="cart-summary__row"><span>Subtotal</span><span id="summarySubtotal">₱0.00</span></div>
+            <div class="cart-summary__row" id="discountRow" style="display:none;"><span id="discountLabel">Discount</span><span id="summaryDiscount">-₱0.00</span></div>
             <div class="cart-summary__row total"><span>Total</span><span id="summaryTotal">₱0.00</span></div>
+
+            <label style="display:block; font-size:0.78rem; font-weight:700; color:var(--navy-dark); margin-bottom:6px;">Discount</label>
+            <div class="payment-select" id="discountSelect" style="margin-bottom:10px;">
+              <button type="button" class="selected" data-discount="none">None</button>
+              <button type="button" data-discount="senior">Senior/PWD −20%</button>
+              <button type="button" data-discount="custom">Custom</button>
+            </div>
+            <input type="number" id="customDiscountInput" class="hidden" min="0" max="100" placeholder="Discount %"
+              style="width:100%; padding:9px 12px; border-radius:10px; border:1px solid var(--border); font-family:inherit; margin-bottom:14px;" />
+
+            <label style="display:block; font-size:0.78rem; font-weight:700; color:var(--navy-dark); margin-bottom:6px;">Payment Method</label>
             <div class="payment-select" id="paymentSelect">
               <button type="button" class="selected" data-method="cash">Cash</button>
               <button type="button" data-method="gcash">GCash</button>
