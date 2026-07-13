@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POS — CNM Pharmacy</title>
+  <link rel="icon" href="/assets/img/logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/dashboard.css" />
+  <link rel="stylesheet" href="/pos/css/pos.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a href="/admin/dashboard.html" class="sidebar__brand">
+        <img src="/assets/img/logo.jpg" alt="CNM Pharmacy" />
+        <span>
+          <strong>CNM Pharmacy</strong>
+          <span>Point of Sale</span>
+        </span>
+      </a>
+
+      <nav>
+        <a href="/admin/dashboard.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          Dashboard
+        </a>
+        <a href="/admin/products.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12"/></svg>
+          Products
+        </a>
+        <a href="/admin/employees.html" data-owner-only>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Employees
+        </a>
+        <a href="/pos/index.html" class="active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          Open POS
+        </a>
+      </nav>
+
+      <div class="sidebar__footer">
+        <div class="sidebar__user">
+          <div class="sidebar__avatar" id="userInitials">--</div>
+          <div>
+            <strong id="userName">Loading…</strong>
+            <span id="userRole">—</span>
+          </div>
+        </div>
+        <button class="btn-logout" id="logoutBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+          Log Out
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h1>Point of Sale</h1>
+          <p>Scan a barcode or tap a product to add it to the cart.</p>
+        </div>
+        <span class="pill" id="rolePill">Staff</span>
+      </div>
+
+      <div class="pos-layout">
+        <div>
+          <div class="scan-bar">
+            <div class="scan-bar__field">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg>
+              <input type="text" id="barcodeInput" placeholder="Scan barcode, then press Enter…" autocomplete="off" autofocus />
+            </div>
+            <button class="btn btn--outline" id="searchToggleBtn">Search Product</button>
+          </div>
+
+          <div id="scanMessage" style="display:none; margin-bottom:14px; padding:10px 14px; border-radius:10px; font-weight:600; font-size:0.86rem;"></div>
+
+          <div class="panel" style="padding:16px;">
+            <input type="search" id="productSearch" placeholder="Search products by name…"
+              style="width:100%; padding:10px 14px; border-radius:10px; border:1px solid var(--border); font-family:inherit; margin-bottom:14px;" />
+            <div class="product-grid" id="productGrid">
+              <p style="color:var(--ink-soft); grid-column:1/-1; text-align:center; padding:24px;">Loading products…</p>
+            </div>
+          </div>
+        </div>
+
+        <aside class="cart-panel">
+          <div class="cart-panel__head">
+            <h2>Current Sale</h2>
+            <button class="btn btn--outline btn--sm" id="clearCartBtn">Clear</button>
+          </div>
+          <div class="cart-items" id="cartItems">
+            <div class="cart-empty">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+              Cart is empty. Scan or tap a product to begin.
+            </div>
+          </div>
+          <div class="cart-summary">
+            <div class="cart-summary__row"><span>Items</span><span id="summaryItems">0</span></div>
+            <div class="cart-summary__row total"><span>Total</span><span id="summaryTotal">₱0.00</span></div>
+            <div class="payment-select" id="paymentSelect">
+              <button type="button" class="selected" data-method="cash">Cash</button>
+              <button type="button" data-method="gcash">GCash</button>
+              <button type="button" data-method="card">Card</button>
+            </div>
+            <button class="btn btn--primary btn--block" id="checkoutBtn" disabled>Complete Sale</button>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></svg>
+    <span id="toastText">Sale completed!</span>
+  </div>
+
+  <script type="module" src="/pos/js/pos.js"></script>
+</body>
+</html>

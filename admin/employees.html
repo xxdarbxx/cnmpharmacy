@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Employees — CNM Pharmacy</title>
+  <link rel="icon" href="/assets/img/logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/dashboard.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a href="/admin/dashboard.html" class="sidebar__brand">
+        <img src="/assets/img/logo.jpg" alt="CNM Pharmacy" />
+        <span>
+          <strong>CNM Pharmacy</strong>
+          <span>Staff Portal</span>
+        </span>
+      </a>
+
+      <nav>
+        <a href="/admin/dashboard.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          Dashboard
+        </a>
+        <a href="/admin/products.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12"/></svg>
+          Products
+        </a>
+        <a href="/admin/employees.html" class="active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Employees
+        </a>
+        <a href="/pos/index.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          Open POS
+        </a>
+      </nav>
+
+      <div class="sidebar__footer">
+        <div class="sidebar__user">
+          <div class="sidebar__avatar" id="userInitials">--</div>
+          <div>
+            <strong id="userName">Loading…</strong>
+            <span id="userRole">—</span>
+          </div>
+        </div>
+        <button class="btn-logout" id="logoutBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+          Log Out
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h1>Employees</h1>
+          <p>Manage staff profiles and access roles.</p>
+        </div>
+        <button class="btn btn--primary" id="addEmployeeBtn">+ Link Staff Account</button>
+      </div>
+
+      <div class="panel" style="background:var(--teal-light); border-color:var(--teal);">
+        <h2 style="font-size:0.95rem; color:var(--teal-dark); margin-bottom:8px;">How to add a new staff member</h2>
+        <p style="margin:0; font-size:0.88rem; color:var(--ink);">
+          1) Go to your <strong>Supabase Dashboard → Authentication → Users → Add user</strong> and create their
+          email + password.&nbsp; 2) Copy their <strong>User UID</strong>.&nbsp; 3) Click
+          <strong>"+ Link Staff Account"</strong> above and paste it in with their name and role.
+          They can then log in at <code>/admin/login.html</code>.
+        </p>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head">
+          <h2>Staff List</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Role</th>
+                <th>Added</th>
+                <th style="text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="employeesBody">
+              <tr><td colspan="4" style="text-align:center; color:var(--ink-soft); padding:24px;">Loading staff…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Link Staff Modal -->
+  <div class="modal-backdrop" id="employeeModal">
+    <div class="modal">
+      <div class="modal__head">
+        <h2 id="modalTitle">Link Staff Account</h2>
+        <button class="modal__close" id="closeModalBtn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="form-error" id="employeeError"></div>
+      <form id="employeeForm">
+        <div class="field">
+          <label for="userId">User UID (from Supabase Auth)</label>
+          <input type="text" id="userId" required placeholder="e.g. 3fa85f64-5717-4562-b3fc-2c963f66afa6" />
+        </div>
+        <div class="field">
+          <label for="fullName">Full Name</label>
+          <input type="text" id="fullName" required placeholder="e.g. Maria Santos" />
+        </div>
+        <div class="field">
+          <label for="role">Role</label>
+          <select id="role" required>
+            <option value="employee">Employee</option>
+            <option value="owner">Owner</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn--primary btn--block" id="saveEmployeeBtn">Save</button>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="/admin/js/employees.js"></script>
+</body>
+</html>
